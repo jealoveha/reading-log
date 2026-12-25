@@ -179,7 +179,7 @@ LD_LIBRARY_PATH=/workspace/tmp/libs/usr/lib/x86_64-linux-gnu TMPDIR=/workspace/t
 - Supabase 요청은 전부 Playwright `route` 로 가짜 서버(`FakeSB`)에 가로챕니다 — **실제 DB 에 쓰지 않습니다**.
 - 표지 검색 API·이미지·중계 Edge Function 도 `CoverMock` 으로 가로채 네트워크 상태와 무관하게 같은 결과가 나오며, 그 밖의 외부 요청은 모두 차단합니다(`_catch` 는 로컬`127.0.0.1` 과 테스트 대상 페이지의 origin 만 통과).
 - 최근 실행 결과: **299/299 통과** (`shots/test-output.txt`).
-- 스위트 맨 끝에서 실제 Supabase 로 **읽기 전용 GET** 만 보내 `writing-log` · `writing-log-2` · `family-pokemon` 등 기존 7개 행의 `updated_at` 이 그대로인지, `reading-log` 행이 비어 있는지 확인합니다.
+- 스위트 맨 끝에서 실제 Supabase 로 **읽기 전용 GET** 만 보내 `writing-log` · `writing-log-2` 등 기존 행의 `updated_at` 이 그대로인지, `reading-log` 행은 테스트가 쓰지 않았는지(없으면 그대로 없음, 사용자가 라이브 앱에서 먼저 기록을 남겼으면 그 행에 테스트용 mock 표지·테스트 id 가 없음) 확인합니다. 앱을 쓰지 않는 중에 돌리면 모든 행이 그대로임을 확인할 수 있고, 사용자가 동시에 편집 중인 행은 `updated_at` 이 바뀌어 보일 수 있습니다(테스트는 실제 DB 에 쓰지 않음).
 
 검증 항목(요약):
 1. 정적·개인정보: 제목, viewport/PWA 메타, 📅 미사용(SVG 아이콘), 실명·지명 문자열 없음, 상수(APP_ID/PFX/STATE_KEY/SYNC_KEY/FAMILY_ID/TABLE/URL), 분류 4종·탭 5개·정렬 4종
