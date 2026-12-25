@@ -228,6 +228,8 @@ async function searchRidi(q: string): Promise<CoverResult[]> {
 
 /* ================= 교보문고 ================= */
 
+/* 교보 표지 CDN 은 상품코드(pid)가 아니라 data-bid(ISBN 등 도서 코드)로 찾는다:
+   https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/{bid}.jpg (검색 페이지의 지연 로딩 이미지와 같은 주소) */
 async function searchKyobo(q: string): Promise<CoverResult[]> {
   const url = "https://search.kyobobook.co.kr/search?keyword=" + encodeURIComponent(q);
   const res = await fetch(url, {
@@ -247,14 +249,15 @@ async function searchKyobo(q: string): Promise<CoverResult[]> {
   for (const block of chunks) {
     const cmdt = block.match(/<span[^>]*id="cmdtName_([^"]+)"[^>]*>([\s\S]*?)<\/span>/);
     if (!cmdt) continue;
-    const pid = String(cmdt[1] || "").trim();
-    if (!/^[A-Za-z]\d{6,}$/.test(pid)) continue;
+    const bidMatch = block.match(/data-bid="([^"]+)"/);
+    const bid = bidMatch ? String(bidMatch[1] || "").trim() : "";
+    if (!/^[A-Za-z0-9]{8,20}$/.test(bid)) continue;
     const title = cleanText(cmdt[2]);
     if (!title) continue;
-    const cover = httpsUrl("https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/" + pid + ".jpg");
+    const cover = httpsUrl("https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/" + bid + ".jpg");
     if (!cover) continue;
-    if (seen[pid]) continue;
-    seen[pid] = true;
+    if (seen[bid]) continue;
+    seen[bid] = true;
     const authorNames: string[] = [];
     const authorRe = /<a[^>]*class="[^"]*\bauthor\b[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
     let m: RegExpExecArray | null;

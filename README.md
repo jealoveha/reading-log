@@ -122,7 +122,7 @@ FAMILY_ID = 'reading-log'    // family_id='reading-log' 행에만 읽고 쓴다
 | 소스 | 요청(함수 서버 쪽) | 표지 URL | 비고 |
 |---|---|---|---|
 | 리디 | `GET https://search-api.ridibooks.com/search?keyword=…&site=ridi-store&what=base&where=book&offset=0&limit=10` (JSON) | `https://img.ridicdn.net/cover/{b_id}/large` | 웹소설·e북·웹툰 포함. `b_id`·`title`·`author`(+`author2`) 사용. 브라우저 User-Agent 헤더가 없으면 Cloudflare 가 403 을 주므로 UA 를 붙여 호출 |
-| 교보문고 | `GET https://search.kyobobook.co.kr/search?keyword=…` (HTML) | `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/{pid}.jpg` | `<li class="prod_item">` 블록에서 `id="cmdtName_{pid}"` 제목·`<a class="author">` 저자·`pid` 추출 |
+| 교보문고 | `GET https://search.kyobobook.co.kr/search?keyword=…` (HTML) | `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/{bid}.jpg` | `<li class="prod_item">` 블록에서 `id="cmdtName_{pid}"` 제목·`<a class="author">` 저자·`data-bid`(ISBN 등 도서 코드) 추출. 상품코드(pid) 경로는 “제공된 상품이미지가 없습니다” 안내 이미지(34150B)가 내려와서 검색 페이지 지연 로딩 이미지와 같은 `data-bid` 경로를 쓴다 |
 | 알라딘(선택) | `GET https://www.aladin.co.kr/ttb/api/ItemSearch.aspx?ttbkey=…&Query=…&Output=JS&Version=20131101&Cover=Big&MaxResults=10` | `item[].cover` (http→https 로 올림) | 환경 변수 `ALADIN_TTB_KEY` 가 있을 때만 호출. 없으면 `{ "ok": false, "reason": "no_key" }` 로 조용히 건너뜀 |
 
 - **요청/응답 규격**
@@ -207,7 +207,7 @@ LD_LIBRARY_PATH=/workspace/tmp/libs/usr/lib/x86_64-linux-gnu TMPDIR=/workspace/t
 
 - 표지 이미지 URL 16건을 실제로 내려받아 전부 **HTTP 200 · image/jpeg** 확인:
   - 리디 `https://img.ridicdn.net/cover/{b_id}/large` (예: `6149000574` 소년이 온다, `3392000020` 시맨틱 에러)
-  - 교보 `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/{pid}.jpg` (예: `S000000610612`, `E000006193380`)
+  - 교보 `https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/{bid}.jpg` (예: `9788936434120` 소년이 온다·169KB, `4832401343877` 시맨틱 에러·103KB, `9791175911703` 어린 왕자·30KB — 모두 458×664 안팎 실제 표지 JPEG) — 상품코드(pid)로 부르면 34150B 안내 이미지가 와서 검사 스크립트가 이 크기를 placeholder 로 걸러냅니다.
 - 리디 검색 API 는 일반 HTTP 클라이언트 User-Agent 로는 Cloudflare 403 을 주고, 브라우저 UA 를 붙이면 200 JSON 을 돌려줍니다 → 함수가 브라우저 UA·Referer·Origin 을 붙여 호출합니다.
 - 알라딘은 `ALADIN_TTB_KEY` 가 없어 `{ "ok": false, "reason": "no_key" }` 로 건너뛰는 것까지 확인했습니다(키를 넣으면 같은 파서로 `item[]` 의 `title`·`author`·`cover` 를 읽습니다).
 - 프로토콜 확인: `OPTIONS` 204 + CORS 헤더, 빈 검색어 400, POST 405, 150자 검색어 → 100자 절단.
