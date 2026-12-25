@@ -157,6 +157,7 @@ work/reading-log/
 ├── test_reading_log.py         # Playwright 종합 검증 스위트 (299 checks)
 ├── tools/check_cover_sources.py      # 기존 공개 표지 API 를 앱 UI 로 호출해 소스별 결과 확인 (Supabase 는 mock)
 ├── tools/check_book_cover_search.py  # Edge Function 을 Deno 로 로컬 실행해 실제 리디·교보 응답·표지 URL 검증
+├── tools/shot_cover_search_live.py   # 라이브 페이지에서 표지 검색 패널 스크린샷 생성 (REST·중계는 mock)
 ├── supabase/functions/book-cover-search/index.ts  # 표지 검색 중계 Edge Function (Deno)
 ├── shots/                      # 테스트 보조 스크린샷 폴더
 └── README.md
